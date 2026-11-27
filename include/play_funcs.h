@@ -8,6 +8,7 @@ const int MAX_NUM_OF_PROPS = 50;
 #define MY_PURPLE "\033[35m"
 
 #include "binary_tree.h"
+#include "raylib.h"
 
 enum GAME_STATE {
     GAME_STATE_COUNTINUE,

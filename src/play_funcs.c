@@ -33,7 +33,9 @@ void talk_with_user(tree_node_t* answer)
         printf("Thank you\n");
 
         add_new_answer_to_base(answer, difference, correct_answer);
+
         free(difference);
+        free(correct_answer);
     }
 
     else {
@@ -139,6 +141,7 @@ void create_definition(tree_node_t* node, char** array, int* num_of_prop)
     //printf("%s\n", parent->data);
 }
 
+
 tree_node_t* find_user_answer_g(tree_node_t* node, Music song, int width)
 {
     assert(node);
@@ -185,6 +188,7 @@ tree_node_t* find_user_answer_g(tree_node_t* node, Music song, int width)
 
     return node;
 }
+
 
 void talk_with_user_g(tree_node_t* answer, Music song, int width)
 {
@@ -355,6 +359,9 @@ void compare_two_words(char* first_user_word, char* second_user_word, tree_node_
     int i = 0;
     for (i = 0; strcmp(definition_of_first_word[i], definition_of_second_word[i]) == 0; i++) {
         printf(RESET "%s\n", definition_of_first_word[i]);
+
+        free(definition_of_first_word[i]);
+        free(definition_of_second_word[i]);
     }
 
     if (i == 0) {
@@ -368,6 +375,8 @@ void compare_two_words(char* first_user_word, char* second_user_word, tree_node_
 
     for (int first_counter = i; first_counter < num_of_prop_first; first_counter++) {
         printf(RESET "%s\n", definition_of_first_word[first_counter]);
+
+        free(definition_of_first_word[first_counter]);
     }
 
     printf(MY_PURPLE "---------------\n\n");
@@ -377,10 +386,15 @@ void compare_two_words(char* first_user_word, char* second_user_word, tree_node_
 
     for (int second_counter = i; second_counter < num_of_prop_second; second_counter++) {
         printf(RESET "%s\n", definition_of_second_word[second_counter]);
+
+        free(definition_of_second_word[second_counter]);
     }
 
     printf(MY_PURPLE "---------------\n");
     printf(RESET);
+
+    free(definition_of_first_word);
+    free(definition_of_second_word);
 }
 
 

@@ -2,6 +2,9 @@
 
 void link_right(tree_node_t* parent, tree_node_t* child)
 {
+    assert(parent);
+    assert(child);
+
     parent->right = child;
     child->parent = parent;
 }
@@ -12,10 +15,11 @@ void link_left(tree_node_t* parent, tree_node_t* child)
     child->parent = parent;
 }
 
-
 tree_node_t* create_node(elem_t data)
 {
     tree_node_t* node = (tree_node_t*) calloc(1, sizeof(tree_node_t));
+    assert(node);
+
     *node = {.data = data, .left = NULL, .right = NULL, .parent = NULL};
     return node;
 }
@@ -37,11 +41,13 @@ void convert_into_text(tree_node_t* node, FILE* file)
 
 tree_node_t* read_tree(FILE* file)
 {
-    tree_node_t* parent = create_node((char*) "nill");
+    assert(file);
+    tree_node_t* parent = NULL;
     int ch = fgetc(file);
 
     if (ch == '(') {
         char* string = (char*) calloc(MAX_STRLEN, sizeof(char));
+        //char string[MAX_STRLEN] = {};
         read_phrase(string, file);
 
         parent = create_node(string);
@@ -68,13 +74,16 @@ tree_node_t* read_tree(FILE* file)
         ungetc(ch, file);
     }
 
-    assert(parent);
+    // assert(parent);
 
     return parent;
 }
 
 void tree_dump(tree_node_t* node, FILE* graph)
 {
+    assert(node);
+    assert(graph);
+
     node_dump(node, graph);
 
     if (node->left != NULL)
@@ -126,8 +135,10 @@ void dump(tree_node_t* node)
     }
 }
 
+
 bool is_leave(tree_node_t* node)
 {
+    assert(node);
     if (node->left == NULL && node->right == NULL) {
         return true;
     }
@@ -137,14 +148,15 @@ bool is_leave(tree_node_t* node)
 
 void destroy_node(tree_node_t* node)
 {
+    assert(node);
+    free(node->data);
     free(node);
+    node = NULL;
 }
 
 void destroy_tree(tree_node_t* root)
 {
-    if (root->left == NULL && root->right == NULL)
-    {
-        destroy_node(root);
+    if (root == NULL) {
         return;
     }
 
@@ -155,4 +167,13 @@ void destroy_tree(tree_node_t* root)
     if (root->right != NULL) {
         destroy_tree(root->right);
     }
+
+    destroy_node(root);
+    return;
 }
+
+// git remote add <git@github.com:stacyterenteva/Akinator.git>
+
+// git add <file>
+// git commit -m "TEXT"
+// git push origin

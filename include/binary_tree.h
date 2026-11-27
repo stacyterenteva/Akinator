@@ -5,7 +5,6 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <assert.h>
-#include "raylib.h"
 
 #include "common_funcs.h"
 

@@ -1,11 +1,10 @@
 #include <stdio.h>
 #include <string.h>
-#include "raylib.h"
 
 #include "../include/binary_tree.h"
 #include "../include/play_funcs.h"
 
-enum MODE
+enum mode_rt //because of raylib
 {
     MODE_PLAY = 1,
     MODE_DEF,
@@ -15,11 +14,11 @@ enum MODE
     MODE_COMPARING
 };
 
-MODE process_argv(char* argv[]);
+mode_rt process_argv(char* argv[]);
 
 int main(int argc, char* argv[])
 {
-    int mode = MODE_PLAY;
+    mode_t mode = MODE_PLAY;
     if (argc != 1) { // play mode is default
         mode = process_argv(argv);
         if (mode == MODE_HELP) {
@@ -28,7 +27,14 @@ int main(int argc, char* argv[])
     }
 
     FILE* database = fopen("data/database.txt", "r");
+    if (database == NULL) {
+        perror("Error: ");
+    }
     tree_node_t* root = read_tree(database);
+    if (root == NULL) {
+        printf("Error: empty database\n");
+        return 1;
+    }
     fclose(database);
 
     switch (mode) {
@@ -37,6 +43,10 @@ int main(int argc, char* argv[])
             talk_with_user(answer);
 
             database = fopen("data/database.txt", "w");
+            if (database == NULL) {
+                perror("Error: ");
+                return 1;
+            }
             convert_into_text(root, database);
             fclose(database);
             break;
@@ -45,6 +55,8 @@ int main(int argc, char* argv[])
             printf("Input word, i'll give you it's definition\n");
 
             char* user_word = (char*) calloc(MAX_STRLEN, sizeof(char));
+            assert(user_word);
+
             get_string(user_word, MAX_STRLEN);
 
             char** definition_of_user_word = (char**) calloc(MAX_NUM_OF_PROPS, sizeof(char*));
@@ -53,7 +65,10 @@ int main(int argc, char* argv[])
             tree_node_t* node_with_user_word = find_node(user_word, root);
             if (node_with_user_word == NULL) {
                 printf("We don't have %s in our database\n", user_word);
+
                 free(user_word);
+                free(definition_of_user_word);
+
                 break;
             }
             else {
@@ -62,13 +77,16 @@ int main(int argc, char* argv[])
 
             for (int i = 0; i < num_of_props; i++) {
                 if (i == num_of_props - 1) {
-                    printf("%s", definition_of_user_word[i]);
+                    printf("%s\n", definition_of_user_word[i]);
                 }
                 else {
                     printf("%s, ", definition_of_user_word[i]);
                 }
+
+                free(definition_of_user_word[i]);
             }
 
+            free(definition_of_user_word);
             free(user_word);
             break;
         }
@@ -77,6 +95,7 @@ int main(int argc, char* argv[])
             printf("Image of database already in folder \"dump\"\n");
             break;
         }
+
         case MODE_GRAPHIC_PLAY: {
             const int width = 1200;
             const int height = 900;
@@ -110,12 +129,19 @@ int main(int argc, char* argv[])
             printf("Input two words, i'll compare it\n");
 
             char* first_user_word = (char*) calloc(MAX_STRLEN, sizeof(char));
+            assert(first_user_word);
+
             get_string(first_user_word, MAX_STRLEN);
 
             char* second_user_word = (char*) calloc(MAX_STRLEN, sizeof(char));
+            assert(second_user_word);
+
             get_string(second_user_word, MAX_STRLEN);
 
             compare_two_words(first_user_word, second_user_word, root);
+
+            free(second_user_word);
+            free(first_user_word);
             break;
         }
         default:
@@ -124,10 +150,11 @@ int main(int argc, char* argv[])
     }
 
     destroy_tree(root);
+    //destroy_tree(root1);
     return 0;
 }
 
-MODE process_argv(char* argv[])
+mode_rt process_argv(char* argv[])
 {
     if (strcmp(argv[1], "--help") == 0 || strcmp(argv[1], "--h") == 0) {
         printf("you can choose one of five modes\n");
